@@ -2,14 +2,14 @@
 // POST /api/sync      { roles: [{ id, data }], config? }  -> { rev, roles, added, removed, writeback: [{ id, patch }], missingFiles: [id] }
 //   The roles sent replace the board. A change made in the app that hasn't been carried back yet stays on top.
 // POST /api/sync/ack  { ids: [...] }                       -> { rev }   those changes have been carried back
-import { json, authed, readState, writeState, files, OK_ID } from "../lib/jp.mjs";
+import { json, syncAuthed, readState, writeState, files, OK_ID } from "../lib/jp.mjs";
 
 export const config = { path: ["/api/sync", "/api/sync/ack"] };
 
 const blobIds = v => [...JSON.stringify(v || "").matchAll(/\/_blob\/([0-9a-f]{32})/g)].map(m => m[1]);
 
 export default async req => {
-  if (!authed(req)) return json({ error: "Not allowed." }, 403);
+  if (!syncAuthed(req)) return json({ error: "Not allowed." }, 403);
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
   const body = await req.json().catch(() => ({}));
   const state = await readState();

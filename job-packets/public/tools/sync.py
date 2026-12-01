@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Job Packets app sync helper. Holds no secrets: the key comes from the JP_KEY environment variable.
+"""Job Packets app sync helper. Holds no secrets: keys come from the environment (JP_KEY or JP_SYNC_KEY), or are looked up at JP_SYNC_KEY_URL.
 
   sync.py push <dir of role .json files> [config.json]   send the roles to the app; prints what to carry back
   sync.py ack <role id> [<role id> ...]                   those changes were carried back
@@ -8,11 +8,21 @@
 import json, mimetypes, os, sys, urllib.request, urllib.error
 
 SITE = os.environ.get("JP_SITE", "").rstrip("/")
-KEY = os.environ.get("JP_KEY", "")
+KEY = os.environ.get("JP_KEY", "")            # the app key, if you have it
+SYNC = os.environ.get("JP_SYNC_KEY", "")      # the weaker refresh key
+KEY_URL = os.environ.get("JP_SYNC_KEY_URL", "")  # where to look the refresh key up (the host's API; your login must already work there)
+
+def sync_key():
+    global SYNC
+    if not SYNC and not KEY and KEY_URL:
+        with urllib.request.urlopen(urllib.request.Request(KEY_URL, headers={"user-agent": "jp-sync/1"}), timeout=60) as r:
+            vals = json.load(r).get("values", [])
+        SYNC = next((v.get("value", "") for v in vals if v.get("context") in ("production", "all")), "")
+    return SYNC
 
 def call(path, body, ctype="application/json"):
     data = body if isinstance(body, bytes) else json.dumps(body).encode()
-    req = urllib.request.Request(SITE + path, data=data, method="POST", headers={"content-type": ctype, "x-jp-key": KEY, "user-agent": "jp-sync/1"})
+    req = urllib.request.Request(SITE + path, data=data, method="POST", headers={"content-type": ctype, "user-agent": "jp-sync/1", **({"x-jp-key": KEY} if KEY else {"x-jp-sync": sync_key()})})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             return json.load(r)
@@ -20,8 +30,8 @@ def call(path, body, ctype="application/json"):
         sys.exit("sync failed: HTTP %s %s" % (e.code, e.read().decode("utf-8", "replace")[:300]))
 
 def main(a):
-    if not SITE or not KEY:
-        sys.exit("Set JP_SITE and JP_KEY.")
+    if not SITE or not (KEY or sync_key()):
+        sys.exit("Set JP_SITE and one of JP_KEY, JP_SYNC_KEY or JP_SYNC_KEY_URL.")
     if len(a) >= 2 and a[0] == "push":
         roles = []
         for name in sorted(os.listdir(a[1])):

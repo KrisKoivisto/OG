@@ -43,4 +43,6 @@ The job runs still write to the Claude page. A sync copies that page's roles int
 ## Hosting
 
 Netlify. Publish folder `public`, functions in `netlify/functions`, data in Netlify Blobs
-(`jp-db`, `jp-files`). One environment variable: `JP_KEY`.
+(`jp-db`, `jp-files`). One environment variable: `JP_KEY`. Live at job-packets-kk.netlify.app.
+
+Deploy from this folder: `netlify deploy --prod --no-build --site job-packets-kk --dir public --functions netlify/functions`

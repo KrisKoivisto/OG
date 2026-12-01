@@ -68,7 +68,11 @@ const head = `<!DOCTYPE html>
 <meta name="theme-color" content="#111312">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<link rel="manifest" href="/app.webmanifest">
+<script>
+// The manifest link carries the key when there is one, so the installed app starts unlocked (see netlify/functions/manifest.mjs).
+(function(){var k=new URLSearchParams(location.search).get("k")||"";try{k=k||localStorage.getItem("jp_key")||""}catch(e){}
+document.write('<link rel="manifest" href="'+(k?"/api/manifest?k="+encodeURIComponent(k):"/app.webmanifest")+'">')})();
+<\/script>
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -85,6 +89,23 @@ let body = src.slice(at);
 body = body.replace("</style>", shellCss + "</style>");
 const sAt = body.indexOf("<script>");
 body = body.slice(0, sAt) + "<script>\n" + runtime + "</script>\n" + body.slice(sAt);
+// Locked out (no key on this device)? Offer a box to paste the install link, so it's never a dead end.
+const unlock = `<script>
+if (!window.JP_KEY) {
+  const box = document.createElement('form');
+  box.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:14px';
+  box.innerHTML = '<input id="unlock" class="search" style="flex:1 1 220px" placeholder="Paste your install link" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Install link"><button class="ghostbtn">Unlock</button>';
+  box.addEventListener('submit', e => {
+    e.preventDefault();
+    const v = box.querySelector('input').value.trim();
+    let k = v; try { k = new URL(v).searchParams.get('k') || v; } catch {}
+    if (k) location.replace('/?k=' + encodeURIComponent(k));
+  });
+  document.querySelector('#status').after(box);
+}
+</script>
+`;
+body = body.replace("</body>", unlock + "</body>");
 
 mkdirSync(new URL("public/", root), { recursive: true });
 writeFileSync(new URL("public/index.html", root), head + body);

@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Built by scripts/build.mjs from the Job Packets page in Claude. Edit that page or src/runtime.js, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Job Packets</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Job Packets">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#111312">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="/app.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working board, plain and fast; the only colour is the match heat map (green) and the company logos
+   IDEA: a recruiter's card wall, one strip of green per card that gets deeper as the match gets better
+   PICTURE: the cards themselves, logo left, score strip as the heat map
+   COLOUR and TYPE: black ink on white (night: white on near-black), greens only for score; Libre Franklin
+   LAYOUT: toggles on top, date-grouped two-column cards, paused companies folded into one line */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111312);--card:light-dark(#ffffff,#1a1c1b);--ink:light-dark(#111,#f1f2f1);--soft:light-dark(#5c605e,#9ca19e);--line:light-dark(#e2e4e3,#2c302e);--tint:light-dark(#f5f6f5,#161817);--chip:light-dark(#fff,#1d201e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:clamp(18px,4vw,40px) max(4vw,14px) 80px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.seg{display:flex;gap:3px;background:var(--tint);border:1px solid var(--line);border-radius:99px;padding:3px;overflow-x:auto;max-width:100%}
+.seg button{border:0;background:none;border-radius:99px;padding:8px 15px;font-weight:600;font-size:14px;white-space:nowrap;min-height:38px;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ghostbtn{font-weight:600;font-size:14px;background:none;border:1.5px solid var(--ink);border-radius:99px;padding:6px 18px;min-height:40px}
+.ghostbtn:hover{background:var(--ink);color:var(--bg)}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 28px;margin:18px 0 6px}
+h1{font-weight:800;font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.status{font-size:14px;color:var(--soft);margin:4px 0 0}
+.tally{display:flex;gap:22px;flex-wrap:wrap}
+.tally div{font-size:14px;color:var(--soft)}
+.tally b{display:block;font-size:26px;font-weight:800;color:var(--ink);line-height:1.1}
+.legend{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft);margin-top:10px}
+.legend i{display:block;width:140px;height:10px;border-radius:99px;background:linear-gradient(90deg,light-dark(#eef7f0,#18231c),light-dark(#0b6e30,#34d36f));border:1px solid var(--line)}
+/* filters */
+.filters{margin-top:18px;border:1px solid var(--line);border-radius:14px;background:var(--tint)}
+.filters>summary{list-style:none;padding:12px 16px;font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:12px;cursor:pointer}
+.filters>summary::-webkit-details-marker{display:none}
+.filters>summary span{color:var(--soft);font-weight:500;font-size:14px}
+.fbody{padding:2px 16px 16px;display:grid;gap:12px}
+.search{width:100%;font-size:16px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--chip);min-height:44px}
+.frow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:start}
+.frow>label{font-size:13px;font-weight:600;color:var(--soft);padding-top:9px}
+@media(max-width:600px){.frow{grid-template-columns:minmax(0,1fr);gap:4px}.frow>label{padding-top:0}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--chip);border-radius:99px;padding:6px 13px;font-size:14px;min-height:36px;display:inline-flex;align-items:center;gap:6px}
+.chip small{font-size:12px;color:var(--soft)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip[aria-pressed=true] small{color:inherit;opacity:.7}
+.sw{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--chip);border-radius:99px;padding:5px 14px 5px 6px;font-size:14px;min-height:38px}
+.sw i{width:38px;height:22px;border-radius:99px;background:light-dark(#c9cdcb,#3c413e);position:relative;flex:none;transition:background .15s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-pressed=true] i{background:var(--ink)}.sw[aria-pressed=true] i::after{left:19px;background:var(--bg)}
+/* lists */
+.day{margin-top:30px}
+.day h2{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:0 0 14px;padding-bottom:8px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.day h2 span{font-size:14px;font-weight:500;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+@media(max-width:720px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{display:grid;grid-template-columns:62px minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.heat{display:flex;flex-direction:column;align-items:center;padding-top:16px;gap:2px;background:light-dark(var(--hl),var(--hd))}
+.heat b{font-size:24px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.heat small{font-size:11px;opacity:.85}
+.heat.lo{color:light-dark(#14532d,#b7ebc9)}.heat.hi{color:light-dark(#fff,#052e14)}
+.heat.none{background:light-dark(#f0f1f0,#232624);color:var(--soft)}
+.card.paused{opacity:.5;filter:grayscale(1);border-style:dashed}
+.card.paused:hover,.card.paused:focus-within{opacity:.85}
+.body{padding:14px 16px 12px}
+.head{display:flex;gap:12px;align-items:flex-start}
+.logo{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background-color:#fff;background-repeat:no-repeat;overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:contain;display:block}
+.logo.blank{display:grid;place-items:center;background:var(--tint);color:var(--soft)}
+.co{font-weight:800;font-size:18px;line-height:1.2;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:600;border:1px solid currentColor;border-radius:99px;padding:1px 8px;white-space:nowrap}
+.tag.new{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tag.soft{color:var(--soft)}
+.role{margin:2px 0 6px}
+.pay{font-weight:600;font-size:15px}
+.loc{color:var(--soft);font-size:14px}
+.meta{font-size:13px;color:var(--soft);margin-top:3px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sm{font-weight:600;font-size:14px;background:none;border:1px solid var(--line);border-radius:99px;padding:8px 16px;min-height:40px}
+.sm:hover{border-color:var(--ink)}
+.sm.mark{border-color:var(--ink)}
+.sm.mark:hover{background:var(--ink);color:var(--bg)}
+.sm[disabled]{opacity:.45;cursor:default}
+.more{grid-column:1/-1;border-top:1px solid var(--line);background:var(--tint);padding:16px 16px 18px 78px}
+@media(max-width:480px){.more{padding-left:16px}}
+.more h3{font-size:13px;font-weight:600;color:var(--soft);margin:14px 0 4px}
+.more h3:first-child{margin-top:0}
+.more p{margin:0;font-size:15px}
+.more ul{margin:0;padding-left:18px;font-size:15px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:9px;font-weight:600;font-size:15px;text-decoration:none}
+.apply{background:var(--ink);color:var(--bg)}
+.dl{border:1.5px solid var(--ink);color:var(--ink)}
+.files{display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:14px}
+.files a{color:var(--ink);overflow-wrap:anywhere}
+.none{color:var(--soft);font-size:14px;margin-top:10px}
+.fold{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:11px 14px;border:1px dashed var(--line);border-radius:12px;font-size:14px;color:var(--soft)}
+.fold b{color:var(--ink);font-weight:600}
+.fold button{margin-left:auto}
+.empty{margin-top:36px;color:var(--soft)}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.feed .what{font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;white-space:nowrap;border:1px solid currentColor}
+.feed .what.applied{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.feed .t{font-weight:700}.feed .r{font-size:14px;color:var(--soft)}
+.weeks{display:flex;gap:22px;flex-wrap:wrap;margin-top:18px;font-size:14px;color:var(--soft)}
+.weeks b{color:var(--ink);font-size:20px;font-weight:800;display:block}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:14px;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100vw - 24px);z-index:9}
+.toast button{background:none;border:1px solid currentColor;border-radius:99px;padding:5px 14px;font-weight:600;font-size:14px;min-height:36px}
+@media(prefers-reduced-motion:no-preference){.toast{animation:up .18s ease-out}@keyframes up{from{transform:translate(-50%,12px);opacity:0}}}
+
+/* app shell: the status bar sits on a dark band in both themes, and nothing hides under the notch or home bar */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#111312;z-index:20}
+.wrap{padding-top:calc(env(safe-area-inset-top,0px) + clamp(18px,4vw,40px));padding-bottom:calc(80px + env(safe-area-inset-bottom,0px));padding-left:max(4vw,14px,env(safe-area-inset-left,0px));padding-right:max(4vw,14px,env(safe-area-inset-right,0px))}
+html{-webkit-text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="seg" role="group" aria-label="View">
+      <button data-view="open" aria-pressed="true">Not applied</button>
+      <button data-view="applied" aria-pressed="false">Applied</button>
+      <button data-view="all" aria-pressed="false">All</button>
+      <button data-view="activity" aria-pressed="false">Activity</button>
+    </div>
+    <button class="ghostbtn" id="reset" type="button">Reset</button>
+  </div>
+  <header>
+    <div>
+      <h1 id="h1">Job packets</h1>
+      <p class="status" id="status">Loading your roles…</p>
+      <div class="legend" aria-hidden="true">Match <span>low</span><i></i><span>high</span></div>
+    </div>
+    <div class="tally" id="tally"></div>
+  </header>
+
+  <details class="filters" id="filters" open>
+    <summary>Filters <span id="fcount"></span></summary>
+    <div class="fbody">
+      <input class="search" id="q" type="search" placeholder="Search company, role or notes" autocomplete="off">
+      <div class="frow"><label>Sort</label><div class="chips" id="f-sort"></div></div>
+      <div class="frow"><label>Match</label><div class="chips" id="f-score"></div></div>
+      <div class="frow"><label>Top of pay</label><div class="chips" id="f-pay"></div></div>
+      <div class="frow"><label>Work setup</label><div class="chips" id="f-mode"></div></div>
+      <div class="frow"><label>Company</label><div class="chips" id="f-size"></div></div>
+      <div class="frow"><label>Industry</label><div class="chips" id="f-ind"></div></div>
+      <div class="frow"><label>Show only</label><div class="chips" id="f-sw"></div></div>
+    </div>
+  </details>
+
+  <main id="list"></main>
+</div>
+<div id="toastwrap"></div>
+
+<script>
+/* Job Packets app runtime.
+   The page was written to run inside Claude, where it asks window.claude.use("db") for its data.
+   Here the same call is answered by the app's own server (/api/data), so the page code stays the same. */
+(() => {
+  window.JP_APP = true;
+  const KEY_LS = "jp_key", CACHE_LS = "jp_cache_v1";
+  let key = new URLSearchParams(location.search).get("k") || "";
+  try { if (key) localStorage.setItem(KEY_LS, key); else key = localStorage.getItem(KEY_LS) || ""; } catch { /* private mode: the key stays in the link */ }
+  window.JP_KEY = key;
+  // The key stays in the address (?k=) on purpose: the manifest has no start_url, so Add to Home Screen saves
+  // this exact link and the installed app opens already unlocked.
+  if (!key) return; // no key: the page shows "open from your install link"
+
+  const err = (code, extra) => Object.assign(new Error(code), { code }, extra || {});
+  async function api(path, opts = {}) {
+    let r;
+    try { r = await fetch(path, { ...opts, headers: { "x-jp-key": key, ...(opts.headers || {}) } }); } catch { throw err("network"); }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw err(r.status === 403 ? "forbidden" : "http_" + r.status, { message: d.error || "" });
+    return d;
+  }
+
+  const docs = new Map(); // "roles/<id>" -> data
+  const subs = new Set();
+  let rev = 0, fromCache = true, pending = 0, live = false;
+  try { const c = JSON.parse(localStorage.getItem(CACHE_LS) || "null"); if (c && Array.isArray(c.docs)) for (const [p, d] of c.docs) docs.set(p, d); } catch { /* no cache */ }
+  const saveCache = () => { try { localStorage.setItem(CACHE_LS, JSON.stringify({ docs: [...docs] })); } catch { /* full */ } };
+  const clone = v => v == null ? v : JSON.parse(JSON.stringify(v));
+
+  function snap(s) {
+    const metadata = { fromCache, hasPendingWrites: pending > 0 };
+    if (s.kind === "col") {
+      const pre = s.path + "/";
+      const list = [...docs].filter(([p]) => p.startsWith(pre)).map(([p, d]) => ({ id: p.slice(pre.length), exists: true, data: () => clone(d) }));
+      return { docs: list, size: list.length, empty: !list.length, metadata };
+    }
+    const d = docs.get(s.path);
+    return { id: s.path.split("/").pop(), exists: d !== undefined, data: () => clone(d), metadata };
+  }
+  const fire = () => subs.forEach(s => { try { s.cb(snap(s)); } catch (e) { console.error(e); } });
+
+  let failed = false;
+  async function pull() {
+    try {
+      const d = await api("/api/data" + (rev ? "?rev=" + rev : ""));
+      failed = false;
+      if (d.same) { if (fromCache) { fromCache = false; fire(); } return; }
+      if (pending) return; // a save is in flight; the next check catches up
+      docs.clear();
+      for (const x of d.docs || []) docs.set(x.path, x.data);
+      rev = d.rev; fromCache = false; saveCache(); fire();
+    } catch (e) {
+      if (e.code === "forbidden" && !failed) { failed = true; subs.forEach(s => s.err && s.err(e)); }
+    }
+  }
+  function start() {
+    if (live) return; live = true;
+    pull();
+    setInterval(() => { if (!document.hidden) pull(); }, 30000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) pull(); });
+    addEventListener("online", pull);
+  }
+
+  async function update(path, data) {
+    const before = docs.get(path);
+    if (before === undefined) throw err("not_found");
+    docs.set(path, { ...before, ...clone(data) });
+    pending++; fire();
+    try {
+      const r = await api("/api/data", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "update", path, data }) });
+      if (r.rev === rev + 1) rev = r.rev;
+      saveCache();
+    } catch (e) { docs.set(path, before); throw e; }
+    finally { pending--; fire(); }
+  }
+
+  const sub = (kind, path) => (cb, e) => { const s = { kind, path, cb, err: e }; subs.add(s); start(); queueMicrotask(() => cb(snap(s))); return () => subs.delete(s); };
+  const docRef = path => ({ id: path.split("/").pop(), path, update: data => update(path, data), onSnapshot: sub("doc", path) });
+  const db = { doc: docRef, collection: name => ({ doc: id => docRef(name + "/" + id), onSnapshot: sub("col", name) }) };
+
+  window.claude = { use: async name => { if (name !== "db") throw err("not_granted"); return db; } };
+
+  // Packet files open in the share sheet on a phone (Save to Files, Mail, AirDrop) instead of trapping the app on a PDF.
+  document.addEventListener("click", async e => {
+    const a = e.target.closest && e.target.closest('a[href^="/_blob/"]');
+    if (!a || !navigator.canShare || !/iPhone|iPad|Android/i.test(navigator.userAgent)) return;
+    e.preventDefault();
+    try {
+      const r = await fetch(a.getAttribute("href"));
+      if (!r.ok) throw 0;
+      const blob = await r.blob();
+      const ext = { "application/pdf": ".pdf", "text/markdown": ".md", "text/plain": ".txt", "application/zip": ".zip" }[blob.type] || "";
+      let name = (a.dataset.name || a.textContent || "packet").trim().replace(/[\\/:*?"<>|]+/g, " ");
+      if (ext && !name.toLowerCase().endsWith(ext)) name += ext;
+      const file = new File([blob], name, { type: blob.type });
+      if (!navigator.canShare({ files: [file] })) throw 0;
+      await navigator.share({ files: [file] });
+    } catch (x) {
+      if (!(x && x.name === "AbortError")) location.href = a.getAttribute("href");
+    }
+  });
+
+  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+})();
+</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => typeof u !== 'string' ? '' : u.startsWith('https://') ? u : /^\/_blob\/[0-9a-f]{32}$/.test(u) ? u + '?k=' + encodeURIComponent(window.JP_KEY || '') : '';
+
+/* company logos: one sprite, 10 per row, 96px cells */
+let SPRITE = '';
+let KEYS = [];
+let ALIAS = [];
+function logoKey(name){
+  const n = String(name || '');
+  for (const [re, k] of ALIAS) if (re.test(n)) return k;
+  const k = n.toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9]/g,'');
+  if (KEYS.includes(k)) return k;
+  const w = n.toLowerCase().split(/[^a-z0-9]+/).find(Boolean) || '';
+  return KEYS.includes(w) ? w : '';
+}
+function logo(r){
+  const own = safeUrl(r.logo);
+  if (own) return `<div class="logo" aria-hidden="true"><img src="${esc(own)}" alt=""></div>`;
+  const i = KEYS.indexOf(logoKey(r.company));
+  if (i < 0) return `<div class="logo blank" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/></svg></div>`;
+  return `<div class="logo" aria-hidden="true" style="background-image:url('${SPRITE}');background-size:440px 440px;background-position:-${(i%10)*44}px -${Math.floor(i/10)*44}px"></div>`;
+}
+
+/* green heat map: deeper green = better match */
+const mix = (a, b, t) => '#' + [0,2,4].map(i => Math.round(parseInt(a.slice(1+i,3+i),16)*(1-t) + parseInt(b.slice(1+i,3+i),16)*t).toString(16).padStart(2,'0')).join('');
+function heat(score){
+  const s = Number(score);
+  if (!s) return `<div class="heat none"><b>–</b><small>match</small></div>`;
+  const t = Math.max(0, Math.min(1, (s - 50) / 30));
+  return `<div class="heat ${t >= .5 ? 'hi' : 'lo'}" style="--hl:${mix('#eef7f0','#0b6e30',t)};--hd:${mix('#18231c','#34d36f',t)}"><b>${s}</b><small>match</small></div>`;
+}
+
+let PAUSED = /$^/, PAUSED_AS = {};
+function applyConfig(c){
+  c = c || {};
+  KEYS = Array.isArray(c.keys) ? c.keys.map(String) : [];
+  ALIAS = (Array.isArray(c.alias) ? c.alias : []).map(a => { try { return [new RegExp(a[0], a[1] || ''), String(a[2])]; } catch { return null; } }).filter(Boolean);
+  try { PAUSED = c.paused ? new RegExp(c.paused, c.pausedFlags || '') : /$^/; } catch { PAUSED = /$^/; }
+  PAUSED_AS = c.pausedAs && typeof c.pausedAs === 'object' ? c.pausedAs : {};
+  SPRITE = safeUrl(c.sprite);
+}
+const pausedName = r => { const m = String(r.company||'').match(PAUSED); if (!m) return ''; const w = m[1].toLowerCase(); return PAUSED_AS[w] || (w[0].toUpperCase() + w.slice(1)); };
+const isApplied = r => r.status === 'Applied';
+const isOpen = r => (r.status || 'Not applied') === 'Not applied';
+const isPaused = r => isOpen(r) && !!pausedName(r);
+const hasPacket = r => Array.isArray(r.packet) && r.packet.some(f => safeUrl(f.url));
+const deadline = r => { const h = (Array.isArray(r.hurdles) ? r.hurdles.join(' ') : '') + ' ' + (r.notes || ''); const m = h.match(/closes\s+([A-Z][a-z]{2}\s+\d{1,2})/i); return m ? m[1] : ''; };
+const ymd = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const short = k => { const [y,m,d] = String(k).split('-').map(Number); return y ? new Date(y,m-1,d).toLocaleDateString(undefined,{month:'short',day:'numeric'}) : ''; };
+const isNew = k => !!k && /^\d{4}-/.test(k) && (Date.now() - new Date(k+'T12:00:00').getTime()) < 2.2*864e5;
+function dayLabel(k){
+  if (!k || k === 'earlier') return 'Earlier';
+  if (k === 'nodate') return 'Date not logged';
+  const [y,m,d] = k.split('-').map(Number); const dt = new Date(y,m-1,d);
+  const y1 = new Date(); y1.setDate(y1.getDate()-1);
+  const name = dt.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+  return k === ymd(new Date()) ? 'Today, ' + name : k === ymd(y1) ? 'Yesterday, ' + name : name;
+}
+
+/* filters (all toggles) */
+const KEY = 'jobpackets.filters.v3';
+const DEF = {view:'open', q:'', sort:'date', score:0, pay:0, modes:[], sizes:[], inds:[], newOnly:false, packetOnly:false, deadlineOnly:false, payPosted:false, paused:false};
+let F = structuredClone(DEF);
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) F = {...structuredClone(DEF), ...s}; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(F)); } catch {} };
+const SORTS = [['date','Newest'],['score','Best match'],['pay','Top pay']];
+const SCORES = [[80,'80+'],[70,'70+'],[60,'60+'],[50,'50+']];
+const PAYS = [[250,'$250K+'],[200,'$200K+'],[150,'$150K+'],[100,'$100K+']];
+const MODES = ['Remote','Hybrid','Onsite'];
+const SIZES = ['Startup','Big company'];
+const SWITCHES = [['newOnly','New'],['deadlineOnly','Has a deadline'],['packetOnly','Packet ready'],['payPosted','Pay posted'],['paused','Show paused companies']];
+
+let roles = [], DB = null;
+const openIds = new Set(), busy = new Set();
+
+function passes(r, skip){
+  if (F.q){ const t = (r.company+' '+r.role+' '+(r.why||'')+' '+(r.notes||'')+' '+(r.location||'')).toLowerCase(); if (!F.q.toLowerCase().split(/\s+/).filter(Boolean).every(w => t.includes(w))) return false; }
+  if (skip !== 'modes' && F.modes.length && !(r.workMode || ['Not stated']).some(m => F.modes.includes(m))) return false;
+  if (skip !== 'sizes' && F.sizes.length && !F.sizes.includes(r.size)) return false;
+  if (skip !== 'inds' && F.inds.length && !F.inds.includes(r.industry)) return false;
+  if (F.score && !((Number(r.score)||0) >= F.score)) return false;
+  if (F.pay && !(r.payMax != null && r.payMax >= F.pay)) return false;
+  if (F.payPosted && r.payMax == null) return false;
+  if (F.newOnly && !isNew(isApplied(r) ? r.appliedDate : r.built)) return false;
+  if (F.packetOnly && !hasPacket(r)) return false;
+  if (F.deadlineOnly && !deadline(r)) return false;
+  return true;
+}
+const inView = r => F.view === 'applied' ? isApplied(r) : F.view === 'all' ? (isApplied(r) || isOpen(r)) : isOpen(r);
+
+function card(r){
+  const applied = isApplied(r), paused = isPaused(r), id = r._id, opened = openIds.has(id);
+  const files = Array.isArray(r.packet) ? r.packet.filter(f => safeUrl(f.url)) : [];
+  const apply = safeUrl(r.applyUrl), hurdles = Array.isArray(r.hurdles) ? r.hurdles : [], c = r.contact || {};
+  const dl = deadline(r);
+  const tags = [
+    applied ? `<span class="tag">Applied${r.appliedDate ? ' ' + esc(short(r.appliedDate)) : ''}</span>` : '',
+    !applied && isNew(r.built) ? '<span class="tag new">New</span>' : '',
+    !applied && dl ? `<span class="tag">Closes ${esc(dl)}</span>` : '',
+    paused ? '<span class="tag soft">Paused</span>' : ''
+  ].join('');
+  const more = !opened ? '' : `<div class="more">
+      ${paused ? `<h3>Paused</h3><p>Cold applies to ${esc(pausedName(r))} are on hold. Send only with a named contact on the team.</p>` : ''}
+      ${r.why ? `<h3>Why it fits</h3><p>${esc(r.why)}</p>` : ''}
+      ${r.notes ? `<h3>Notes</h3><p>${esc(r.notes)}</p>` : ''}
+      ${hurdles.length ? `<h3>Hurdles</h3><ul>${hurdles.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
+      ${r.competition ? `<h3>Competition</h3><p>${esc(r.competition)}</p>` : ''}
+      ${(c.name || c.title) ? `<h3>Who to message</h3><p>${esc(c.name || 'Name not found')}${c.title ? ', ' + esc(c.title) : ''} ${safeUrl(c.url) ? `<a href="${esc(c.url)}" target="_blank" rel="noopener" style="color:var(--ink)">LinkedIn</a>` : ''}</p>` : ''}
+      ${(files.length || apply) ? `<div class="actions">
+        ${files.length ? `<a class="btn dl" href="${esc(safeUrl(files[0].url))}" data-name="${esc(files[0].name || 'packet')}" target="_blank" rel="noopener">Download packet</a>` : ''}
+        ${apply ? `<a class="btn apply" href="${esc(apply)}" target="_blank" rel="noopener">${applied ? 'View posting' : 'Apply'}</a>` : ''}
+      </div>` : ''}
+      ${files.length > 1 ? `<div class="files">${files.map(f => `<a href="${esc(safeUrl(f.url))}" data-name="${esc(f.name)}" target="_blank" rel="noopener">${esc(f.name)}</a>`).join('')}</div>` : ''}
+      ${!files.length && !applied ? `<p class="none">Packet files are in iCloud Drive > Job Packages and the run's email.</p>` : ''}
+    </div>`;
+  const meta = [r.industry, r.size, (r.workMode || []).filter(m => m !== 'Not stated').join(' / ')].filter(Boolean).map(esc).join(' · ');
+  return `<article class="card${paused ? ' paused' : ''}">
+    ${heat(r.score)}
+    <div class="body">
+      <div class="head">${logo(r)}<div>
+        <div class="co">${esc(r.company)}${tags}</div>
+        <div class="role">${esc(r.role)}</div>
+      </div></div>
+      <div class="pay">${esc(r.pay || 'Pay not posted')}</div>
+      ${r.location ? `<div class="loc">${esc(r.location)}</div>` : ''}
+      ${meta ? `<div class="meta">${meta}</div>` : ''}
+      <div class="btns">
+        <button class="sm exp" data-id="${esc(id)}" aria-expanded="${opened}">${opened ? 'Close' : 'Expand'}</button>
+        <button class="sm mark" data-mark="${esc(id)}" data-to="${applied ? 'open' : 'applied'}" ${DB && !busy.has(id) ? '' : 'disabled'}>${applied ? 'Undo applied' : 'Mark applied'}</button>
+      </div>
+    </div>${more}
+  </article>`;
+}
+
+function foldLine(hidden){
+  if (!hidden.length) return '';
+  const by = {}; hidden.forEach(r => { const n = pausedName(r); by[n] = (by[n]||0) + 1; });
+  const txt = Object.entries(by).sort((a,b) => b[1]-a[1]).map(([n,c]) => `<b>${c} ${esc(n)}</b>`).join(' · ');
+  return `<div class="fold">${txt} ${hidden.length === 1 ? 'role' : 'roles'} hidden, cold applies paused <button class="sm" data-showpaused>Show</button></div>`;
+}
+
+function sorter(a,b){
+  if (F.sort === 'score') return (b.score||0) - (a.score||0);
+  if (F.sort === 'pay') return (b.payMax||0) - (a.payMax||0);
+  const dk = r => isApplied(r) ? (r.appliedDate||'') : (r.built||'');
+  return dk(b).localeCompare(dk(a)) || (b.score||0) - (a.score||0);
+}
+
+function chip(group, value, label, on, count){ return `<button class="chip" data-g="${group}" data-v="${esc(value)}" aria-pressed="${on}">${esc(label)}${count != null ? ` <small>${count}</small>` : ''}</button>`; }
+function renderControls(){
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === F.view));
+  const base = roles.filter(inView);
+  const cnt = (field, v, skip) => base.filter(r => passes(r, skip) && (field === 'modes' ? (r.workMode||[]).includes(v) : r[field] === v)).length;
+  $('#f-sort').innerHTML = SORTS.map(([v,l]) => chip('sort', v, l, F.sort === v)).join('');
+  $('#f-score').innerHTML = SCORES.map(([v,l]) => chip('score', v, l, F.score === v)).join('');
+  $('#f-pay').innerHTML = PAYS.map(([v,l]) => chip('pay', v, l, F.pay === v)).join('');
+  $('#f-mode').innerHTML = MODES.map(m => chip('modes', m, m, F.modes.includes(m), cnt('modes', m, 'modes'))).join('');
+  $('#f-size').innerHTML = SIZES.map(m => chip('sizes', m, m, F.sizes.includes(m), cnt('size', m, 'sizes'))).join('');
+  const inds = [...new Set(roles.map(r => r.industry).filter(Boolean))].sort();
+  $('#f-ind').innerHTML = inds.map(i => chip('inds', i, i, F.inds.includes(i), cnt('industry', i, 'inds'))).join('');
+  $('#f-sw').innerHTML = SWITCHES.map(([k,l]) => `<button class="sw" data-sw="${k}" aria-pressed="${!!F[k]}"><i></i>${l}</button>`).join('');
+  if ($('#q').value !== F.q) $('#q').value = F.q;
+  const on = (F.q?1:0)+(F.score?1:0)+(F.pay?1:0)+F.modes.length+F.sizes.length+F.inds.length+SWITCHES.filter(([k]) => F[k]).length;
+  $('#fcount').textContent = on ? on + ' on' : 'none on';
+}
+
+function renderActivity(){
+  const ev = [];
+  roles.forEach(r => {
+    if (isApplied(r) && r.appliedDate) ev.push({d:r.appliedDate, k:'applied', r});
+    if (r.built && /^\d{4}-/.test(r.built) && (isOpen(r) || isApplied(r))) ev.push({d:r.built, k:'built', r});
+  });
+  const list = ev.filter(e => passes(e.r) && (F.paused || !isPaused(e.r))).sort((a,b) => b.d.localeCompare(a.d) || (a.k === 'applied' ? -1 : 1));
+  const ago = n => { const x = new Date(); x.setDate(x.getDate()-n); return ymd(x); };
+  const count = (k,n) => ev.filter(e => e.k === k && e.d >= ago(n)).length;
+  const weeks = `<div class="weeks"><div><b>${count('applied',7)}</b>applied, last 7 days</div><div><b>${count('built',7)}</b>packets built, last 7 days</div><div><b>${count('applied',30)}</b>applied, last 30 days</div></div>`;
+  if (!list.length){ $('#list').innerHTML = weeks + '<p class="empty">Nothing matches these filters.</p>'; return; }
+  const g = {}; list.forEach(e => (g[e.d] = g[e.d] || []).push(e));
+  $('#list').innerHTML = weeks + Object.keys(g).sort().reverse().map(d => `<section class="day"><h2>${esc(dayLabel(d))}<span>${g[d].length} ${g[d].length === 1 ? 'thing' : 'things'}</span></h2>
+    <ul class="feed">${g[d].map(e => `<li>${logo(e.r)}<div><div class="t">${esc(e.r.company)}</div><div class="r">${esc(e.r.role)}</div></div><span class="what ${e.k}">${e.k === 'applied' ? 'Applied' : 'Packet built'}</span></li>`).join('')}</ul></section>`).join('');
+}
+
+function render(){
+  renderControls();
+  const open = roles.filter(isOpen), ready = open.filter(r => !isPaused(r));
+  $('#tally').innerHTML = `<div><b>${ready.length}</b>ready to send</div><div><b>${ready.filter(r => isNew(r.built)).length}</b>new</div><div><b>${roles.filter(isApplied).length}</b>applied</div><div><b>${open.length - ready.length}</b>paused</div>`;
+  $('#h1').textContent = {open:'Job packets', applied:'Applied', all:'Everything', activity:'Activity'}[F.view];
+  if (F.view === 'activity') return renderActivity();
+  const all = roles.filter(r => inView(r) && passes(r));
+  const shown = all.filter(r => F.paused || !isPaused(r)), hidden = all.filter(r => !F.paused && isPaused(r));
+  const total = roles.filter(inView).length;
+  if (!all.length){ $('#list').innerHTML = `<p class="empty">${total ? 'Nothing matches these filters. Tap Reset to clear them.' : F.view === 'applied' ? 'No applications logged yet.' : 'No packets yet. New ones land here as soon as a run builds them.'}</p>`; return; }
+  let html = `<p class="status" style="margin-top:20px">Showing ${shown.length} of ${total}</p>`;
+  if (F.sort !== 'date'){
+    html += `<section class="day"><div class="grid">${shown.slice().sort(sorter).map(card).join('')}</div>${foldLine(hidden)}</section>`;
+  } else {
+    const key = r => isApplied(r) ? (r.appliedDate || 'nodate') : (r.built || 'earlier');
+    const rank = k => k === 'nodate' || k === 'earlier' ? '0' : k;
+    const g = {}; all.forEach(r => (g[key(r)] = g[key(r)] || []).push(r));
+    html += Object.keys(g).sort((a,b) => rank(b).localeCompare(rank(a))).map(k => {
+      const vis = g[k].filter(r => F.paused || !isPaused(r)).sort((a,b) => (isPaused(a) - isPaused(b)) || (b.score||0) - (a.score||0));
+      const hid = g[k].filter(r => !F.paused && isPaused(r));
+      return `<section class="day"><h2>${esc(dayLabel(k))}<span>${vis.length} ${vis.length === 1 ? 'role' : 'roles'}${hid.length ? ' · ' + hid.length + ' paused' : ''}</span></h2>${vis.length ? `<div class="grid">${vis.map(card).join('')}</div>` : ''}${foldLine(hid)}</section>`;
+    }).join('');
+  }
+  $('#list').innerHTML = html;
+}
+
+let toastTimer;
+function toast(msg, undo){
+  clearTimeout(toastTimer);
+  $('#toastwrap').innerHTML = `<div class="toast" role="status"><span>${esc(msg)}</span>${undo ? `<button data-undo="${esc(undo.id)}" data-to="${undo.to}">Undo</button>` : ''}</div>`;
+  toastTimer = setTimeout(() => { $('#toastwrap').innerHTML = ''; }, 7000);
+}
+async function setApplied(id, to){
+  const r = roles.find(x => x._id === id); if (!r || !DB || busy.has(id)) return;
+  const prev = {status: r.status || 'Not applied', appliedDate: r.appliedDate || ''};
+  const patch = to === 'applied' ? {status:'Applied', appliedDate: ymd(new Date())} : {status:'Not applied', appliedDate:''};
+  patch.updatedAt = new Date().toISOString();
+  Object.assign(r, patch); busy.add(id); render();
+  try {
+    await DB.collection('roles').doc(id).update(patch);
+    toast(to === 'applied' ? `${r.company} logged as applied` : `${r.company} moved back to Not applied`, {id, to: to === 'applied' ? 'open' : 'applied'});
+  } catch (e) {
+    Object.assign(r, prev); toast("Couldn't save that. Try again.");
+  }
+  busy.delete(id); render();
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.view){ F.view = t.dataset.view; openIds.clear(); save(); return render(); }
+  if (t.classList.contains('exp')){ const id = t.dataset.id; openIds.has(id) ? openIds.delete(id) : openIds.add(id); return render(); }
+  if (t.dataset.mark){ return setApplied(t.dataset.mark, t.dataset.to); }
+  if (t.dataset.undo){ $('#toastwrap').innerHTML = ''; return setApplied(t.dataset.undo, t.dataset.to); }
+  if (t.hasAttribute('data-showpaused')){ F.paused = true; save(); return render(); }
+  if (t.dataset.sw){ F[t.dataset.sw] = !F[t.dataset.sw]; save(); return render(); }
+  if (t.dataset.g){
+    const g = t.dataset.g, v = t.dataset.v;
+    if (g === 'sort') F.sort = v;
+    else if (g === 'score' || g === 'pay') F[g] = F[g] === Number(v) ? 0 : Number(v);
+    else { const a = F[g], i = a.indexOf(v); i < 0 ? a.push(v) : a.splice(i,1); }
+    save(); return render();
+  }
+});
+let qT; $('#q').addEventListener('input', e => { clearTimeout(qT); qT = setTimeout(() => { F.q = e.target.value.trim(); save(); render(); }, 150); });
+$('#reset').addEventListener('click', () => { const v = F.view; F = structuredClone(DEF); F.view = v; openIds.clear(); save(); render(); window.scrollTo({top:0, behavior:'smooth'}); });
+if (window.matchMedia('(max-width:700px)').matches) $('#filters').open = false;
+render();
+
+(async () => {
+  const db = await window.claude?.use?.('db');
+  if (!db){ $('#status').textContent = 'Open Job Packets from your install link.'; return; }
+  DB = db;
+  db.doc('config/app').onSnapshot(s => { applyConfig(s.exists ? s.data() : {}); render(); });
+  const timer = setTimeout(() => { $('#status').textContent = roles.length ? 'Showing a saved copy; it may be out of date.' : "Can't reach your roles yet. They'll show up when the connection comes back."; }, 10000);
+  db.collection('roles').onSnapshot(snap => {
+    roles = snap.docs.map(d => Object.assign({_id: d.id}, d.data()));
+    if (!snap.metadata.fromCache) clearTimeout(timer);
+    let up = ''; roles.forEach(r => { if (r.updatedAt && r.updatedAt > up) up = r.updatedAt; });
+    $('#status').textContent = up ? 'Updated ' + new Date(up).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : '';
+    render();
+  }, () => { clearTimeout(timer); $('#status').textContent = "Couldn't load your roles. Reopen the page to try again."; });
+})();
+}
+</script>
+</body>
+</html>

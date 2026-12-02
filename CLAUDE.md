@@ -23,4 +23,6 @@
 - Before asking Kris to do a step, first try to remove the need for the step. He only gets a step when there is no way to build around it. (Dec 2, 2026)
 - Never hand him click-by-click steps for another company's site unless they were checked against that page today. If the page can't be seen, say so in one line and give the one direct link, not a made-up walkthrough. (Dec 2, 2026)
 - Anything that sends him somewhere comes with the exact link to that page. Always. (Dec 2, 2026)
+- Don't tell Kris to drop prices. Show what things sell for and leave the price to him. (Dec 2, 2026)
+- Say how hard something really is before starting it. No "easy" that turns into a pile of steps. (Dec 2, 2026)
 - If a rule doesn't make sense, ask him. Don't guess.

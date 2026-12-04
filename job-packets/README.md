@@ -30,15 +30,24 @@ needs it, packet PDFs included. No key, no roles.
 node scripts/build.mjs <saved copy of the Claude page's index.html>
 ```
 
-## Keeping it fresh
+The Claude page marks its private data (company lists, logo ids, contacts, note drafts, closed postings) with
+`/*@private*/ ... /*@/private*/`. The build lifts every marked block into `seed/config.json` (not committed) and
+leaves empty stand-ins in `public/index.html`, which is served without the key. The app loads the real values from
+its own database (`config/app`, behind the key). The build refuses to finish if any private text would reach the
+public file. It stamps the page with `<meta name="jp-build">`, a hash of the page and this folder.
 
-The job runs still write to the Claude page. A sync copies that page's roles into the app and carries
-"Mark applied" taps from the app back to the page:
+## Keeping it fresh (the 3-hour refresh)
 
-1. Export the page's `roles` to a folder of JSON files.
-2. `JP_SITE=... JP_KEY=... python3 public/tools/sync.py push <folder>`
-3. For each `writeback` in the answer, update that role on the Claude page, then `sync.py ack <id>`.
-4. For each `missingFiles` id, download that file from the page and `sync.py file <id> <path>`.
+The job runs still write to the Claude page. Every 3 hours the refresh task:
+
+1. Exports the page's `roles` to a folder of JSON files.
+2. Reads the page itself and runs the build.
+3. `sync.py push <folder> seed/config.json`: roles and private config into the app.
+4. Carries each `writeback` (taps made in the app) back to the page, then `sync.py ack <id>`.
+5. Copies each `missingFiles` id (packet PDFs, logos) from the page with `sync.py file <id> <path>`.
+6. Deploys when the built `jp-build` differs from the live app's.
+
+Logos and packet files are `/_blob/` links. The app sets a `jp_k` cookie so they load with the key.
 
 ## Hosting
 

@@ -10,6 +10,9 @@
   // The key stays in the address (?k=) on purpose: the manifest has no start_url, so Add to Home Screen saves
   // this exact link and the installed app opens already unlocked.
   if (!key) return; // no key: the page shows "open from your install link"
+  // Logos and packet files are plain /_blob/ links in the page (images, CSS backgrounds, fetches). A first-party
+  // cookie carries the key to them, so the page needs no rewriting.
+  try { document.cookie = "jp_k=" + encodeURIComponent(key) + "; Path=/; Max-Age=31536000; SameSite=Strict; Secure"; } catch { /* cookies off: links still carry ?k= */ }
 
   const err = (code, extra) => Object.assign(new Error(code), { code }, extra || {});
   async function api(path, opts = {}) {
@@ -78,12 +81,29 @@
   const docRef = path => ({ id: path.split("/").pop(), path, update: data => update(path, data), onSnapshot: sub("doc", path) });
   const db = { doc: docRef, collection: name => ({ doc: id => docRef(name + "/" + id), onSnapshot: sub("col", name) }) };
 
-  window.claude = { use: async name => { if (name !== "db") throw err("not_granted"); return db; } };
+  // Saving a packet: the share sheet on a phone (Save to Files, Mail, AirDrop), a normal download elsewhere.
+  const downloads = {
+    async save({ filename, data }) {
+      const blob = data instanceof Blob ? data : new Blob([data]);
+      const name = String(filename || "packet").replace(/[\\/:*?"<>|]+/g, " ");
+      if (navigator.canShare && /iPhone|iPad|Android/i.test(navigator.userAgent)) {
+        const file = new File([blob], name, { type: blob.type });
+        if (navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file] }); return; }
+          catch (x) { if (x && x.name === "AbortError") throw err("declined"); }
+        }
+      }
+      const url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    },
+  };
+  window.claude = { use: async name => { if (name === "db") return db; if (name === "downloads") return downloads; throw err("not_granted"); } };
 
   // Packet files open in the share sheet on a phone (Save to Files, Mail, AirDrop) instead of trapping the app on a PDF.
   document.addEventListener("click", async e => {
     const a = e.target.closest && e.target.closest('a[href^="/_blob/"]');
-    if (!a || !navigator.canShare || !/iPhone|iPad|Android/i.test(navigator.userAgent)) return;
+    if (!a || a.hasAttribute("data-dl") || !navigator.canShare || !/iPhone|iPad|Android/i.test(navigator.userAgent)) return;
     e.preventDefault();
     try {
       const r = await fetch(a.getAttribute("href"));

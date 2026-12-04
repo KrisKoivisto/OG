@@ -4,9 +4,11 @@ import { getStore } from "@netlify/blobs";
 export const env = k => (process.env[k] || "").trim();
 export const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
-// One key opens the app. It rides in the install link (?k=) and then in a header.
+// One key opens the app. It rides in the install link (?k=), then in a header, or in the jp_k cookie the app sets.
 export function authed(req) {
-  const key = req.headers.get("x-jp-key") || new URL(req.url).searchParams.get("k") || "";
+  const cookie = (req.headers.get("cookie") || "").split(/;\s*/).find(c => c.startsWith("jp_k=")) || "";
+  let fromCookie = ""; try { fromCookie = decodeURIComponent(cookie.slice(5)); } catch { /* bad cookie */ }
+  const key = req.headers.get("x-jp-key") || new URL(req.url).searchParams.get("k") || fromCookie;
   return !!env("JP_KEY") && key === env("JP_KEY");
 }
 

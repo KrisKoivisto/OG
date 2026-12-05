@@ -4,7 +4,7 @@
 <!-- Built by scripts/build.mjs from the Job Packets page in Claude. Edit that page or src/runtime.js, not this file. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="jp-build" content="569a7cc627dea8ba">
+<meta name="jp-build" content="16d708463d4e68d5">
 <title>Job Packets</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -369,6 +369,7 @@ function applyPriv(p){
   if ('DRAFTS' in p) DRAFTS = rev(p.DRAFTS);
   if ('PAUSED' in p) PAUSED = rev(p.PAUSED);
   if ('CHECKED' in p) CHECKED = rev(p.CHECKED);
+  if ('PATCHES' in p) PATCHES = rev(p.PATCHES);
   if ('CLOSED' in p) CLOSED = rev(p.CLOSED);
 }
 function logoKey(name){
@@ -418,7 +419,7 @@ const isNow = c => /now/i.test(c.followUp || '');
 let PAUSED = /$^/;
 const pausedName = r => { const m = String(r.company||'').match(PAUSED); if (!m) return ''; const w = m[1].toLowerCase(); return w === 'aws' ? 'Amazon' : w[0].toUpperCase() + w.slice(1); };
 /* liveness check: every open role's posting opened Dec 3; these had closed */
-let CHECKED = '', CLOSED = {};
+let CHECKED = '', PATCHES = {}, CLOSED = {};
 const isApplied = r => r.status === 'Applied';
 const rawOpen = r => (r.status || 'Not applied') === 'Not applied';
 const isOpen = r => rawOpen(r) && !CLOSED[r._id];
@@ -736,7 +737,16 @@ async function setApplied(id, to){
   busy.delete(id); render();
 }
 let clearing = false;
-let autoCleared = false;
+let autoCleared = false, patched = false;
+async function savePatches(snap){
+  if (patched || !DB) return; patched = true;
+  for (const d of snap.docs) {
+    const p = PATCHES[d.id]; if (!p) continue;
+    const cur = d.data();
+    if (Object.keys(p).every(k => JSON.stringify(cur[k]) === JSON.stringify(p[k]))) continue;
+    try { await DB.collection('roles').doc(d.id).update(Object.assign({}, p, {updatedAt: new Date().toISOString()})); } catch { return; /* read-only viewer */ }
+  }
+}
 async function clearClosed(auto){
   if (!DB || clearing) return;
   const pending = roles.filter(r => rawOpen(r) && CLOSED[r._id]);
@@ -801,7 +811,8 @@ render();
   db.doc('config/app').onSnapshot(s => { applyPriv(s.exists ? (s.data() || {}).priv : {}); render(); });
   const timer = setTimeout(() => { $('#status').textContent = roles.length ? 'Showing a saved copy; it may be out of date.' : "Can't reach your roles yet. They'll show up when the connection comes back."; }, 10000);
   db.collection('roles').onSnapshot(snap => {
-    roles = snap.docs.map(d => Object.assign({_id: d.id}, d.data()));
+    roles = snap.docs.map(d => Object.assign({_id: d.id}, d.data(), PATCHES[d.id] || {}));
+    if (!window.JP_APP && !snap.metadata.fromCache) savePatches(snap);
     if (!snap.metadata.fromCache) clearTimeout(timer);
     let up = ''; roles.forEach(r => { if (r.updatedAt && r.updatedAt > up) up = r.updatedAt; });
     $('#status').textContent = (up ? 'Updated ' + new Date(up).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) + ' · ' : '') + 'all open postings checked ' + CHECKED;

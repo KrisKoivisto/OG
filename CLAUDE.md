@@ -2,6 +2,8 @@
 
 Kris calls this file "the brain." It has to stay named CLAUDE.md: that's the only name Claude loads on its own. Not to be confused with BRAIN.md (his PT plan) and BRAIN_JOBS.md (job hunt rules) in his Google Drive.
 
+He reviews the rules in an app: [The Brain](https://claude.ai/artifact/7WBPB2UPYEmHcCHEV7cYZK) (artifact 34a9ccb2-d5e1-4f11-ba94-250cd8954046). His keep/cut picks and notes save to its db doc `review/picks`. Read them with db_get before changing rules, and update the app's list when a rule changes here.
+
 - Casual, short, direct. Short sentences. Don't let it read like AI.
 - Fewer words, more to look at. Bullets, images, charts and graphics beat paragraphs, in replies and in anything built for him. (Nov 25, 2026)
 - Kris flips sneakers and electronics. Design for that: modern, dark, bold, streetwear. Nothing cozy or crafty. (Nov 25, 2026)
@@ -16,11 +18,26 @@ Kris calls this file "the brain." It has to stay named CLAUDE.md: that's the onl
   - One name per app, spelled the same everywhere: repo, code chat, app name on the home screen, Netlify site, Xcode project, bundle ID, folders and files.
   - One route for every app, same steps in the same order. No app gets its own special route without flagging it and getting a yes.
   - Any name or route that doesn't match gets flagged, with the fix, until it's fixed.
-- End every reply with a TL;DR (Dec 7, 2026; replaces the Nov 10 legend). Kris is often on the next idea before the last one's done, so the TL;DR is his to-do list. It stays shorter than the reply: one line per bullet, about 5 lines total, and a line with nothing in it gets left out. Only these four, in this order:
-  - ▶️ What's next, numbered, in the order to do it. Write chains as chains: 1 → 2 → 3, and "if X, then Y" when one step depends on another. ❗ marks every step Kris has to do himself. Anything blocking the work goes first, with ❗.
+- End every reply with a TL;DR (Dec 7, 2026; replaces the Nov 10 legend). Kris is often on the next idea before the last one's done, so the TL;DR is his to-do list. It stays shorter than the reply, and a section with nothing in it gets left out. It reads top to bottom, never left to right (Dec 7, 2026: "I can't read L to R as easy as top to bottom"). Only these four, in this order:
+  - ▶️ Next: a numbered list under it, one step per line, in the order to do them. ❗ marks every step Kris does himself. When steps depend on an answer, they go as sub-bullets under that answer, like a tree. Anything blocking the work is step 1, with ❗. Never chain steps on one line with arrows.
   - ◀️ What I just did. One line, with links.
   - 🔹 Leftovers, with a counter: open items plus every 🔹 call he hasn't said yay or nay to, oldest first. Show the count and the oldest two, like "🔹 5 left: X · Y · +3 more". The full list when he asks.
   - 🔥 Plus-ups, last. Only once his list is clear (Dec 2 rule below).
+  - Example:
+    ```
+    **TL;DR**
+    - ▶️ Next
+      1. ❗ Yes or no on the sheet
+      2. I build the check-up and the Premium tease
+      3. ❗ You look at Hot Spot
+         - If 👍:
+           4. I shrink everything
+           5. I write the keep/cut list
+           6. ❗ You okay it
+           7. I trim Premium
+    - ◀️ Matched this repo's brain to the main one
+    - 🔹 8 left: locked moves blurred · keep/cut list before cuts · +6 more
+    ```
 - Before writing the TL;DR, check every leftover against the real thing: did the PR merge, is the page live, did he already answer? Drop what's done. Cut what's dead and say so once. Never just copy the list forward.
 - Bigger-picture checks (does this still serve what he set out to do?) go in the reply, not the TL;DR. Only with hard evidence or data, or when it contradicts something he said before; then update these rules.
 - Finish every outstanding ask before suggesting anything new. No extras, no "want me to also...", no new 🔹 ideas until his list is clear. (Dec 2, 2026)

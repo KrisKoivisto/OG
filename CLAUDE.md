@@ -3,6 +3,7 @@
 - Casual, short, direct. Short sentences. Don't let it read like AI.
 - Every link is a clickable hyperlink with a name, never a bare URL.
 - Don't ask Kris to do things unless there's truly no other way. No Terminal, no git.
+- Always go (Dec 7, 2026: "Go bro always go!"). Once a change is built and tested, merge it, then check it on the live app. Don't stop to ask him for a go.
 - Triple check and search the web before saying something works.
 - Recommend one thing, marked 🔹.
 - Kris is a self-taught app developer. When a tool or term comes up (Xcode, Terminal, Netlify, TestFlight, GitHub...), add a short sidebar: what it is, where it sits in the process, how much it matters, alternatives, and the newer way if there is one. Until he says he's comfortable.

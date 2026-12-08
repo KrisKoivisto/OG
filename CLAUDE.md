@@ -2,6 +2,8 @@
 
 Kris calls this file "the brain." It has to stay named CLAUDE.md: that's the only name Claude loads on its own. Not to be confused with BRAIN.md (his PT plan) and BRAIN_JOBS.md (job hunt rules) in his Google Drive.
 
+All 10 of his repos carry the same brain (Dec 8, 2026). The main copy is CLAUDE.md in the OG repo. To change a rule, change it there, then copy everything above "This project only" into all 10 repos in the same go. Each repo keeps its own rules at the bottom, under "This project only".
+
 He reviews the rules in an app: [The Brain](https://claude.ai/artifact/7WBPB2UPYEmHcCHEV7cYZK) (artifact 34a9ccb2-d5e1-4f11-ba94-250cd8954046). It numbers the rules in the order they appear here. His keep/cut picks and notes save to its db doc `review/picks`. Read them with db_get before changing rules, and update the app's list when a rule changes here. His Dec 8, 2026 review is applied below (backup in `review/picks-dec8`); rules from the website repo and his claude.ai profile joined that day.
 
 ## Voice
@@ -75,3 +77,7 @@ He reviews the rules in an app: [The Brain](https://claude.ai/artifact/7WBPB2UPY
     - ◀️ Matched this repo's brain to the main one
     - 🔹 [8 left](https://claude.ai/artifact/HyJkUs7ZMPmZrHekQWVbaA): locked moves blurred · keep/cut list before cuts · [+6 more](https://claude.ai/artifact/HyJkUs7ZMPmZrHekQWVbaA)
     ```
+
+## This project only
+
+Nothing yet.

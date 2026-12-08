@@ -1,6 +1,6 @@
 # How Kris wants replies
 
-Kris calls this file "the brain." It has to stay named CLAUDE.md: that's the only name Claude loads on its own. Not to be confused with BRAIN.md (his PT plan) and BRAIN_JOBS.md (job hunt rules) in his Google Drive.
+Kris calls this file "the brain." It has to stay named CLAUDE.md: that's the only name Claude loads on its own. Not to be confused with BRAIN_PT.md (his PT plan, in the ouch repo) and BRAIN_JOBS.md (job hunt rules, in his Google Drive).
 
 All 10 of his repos carry the same brain (Dec 8, 2026). The main copy is CLAUDE.md in the OG repo. To change a rule, change it there, then copy everything above "This project only" into all 10 repos in the same go. Each repo keeps its own rules at the bottom, under "This project only".
 

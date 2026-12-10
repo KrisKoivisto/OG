@@ -7,6 +7,8 @@ All 10 of his repos carry the same brain (Dec 8, 2026). The main copy is CLAUDE.
 He reviews the rules in an app: [The Brain](https://claude.ai/artifact/7WBPB2UPYEmHcCHEV7cYZK) (artifact 34a9ccb2-d5e1-4f11-ba94-250cd8954046). It numbers the rules in the order they appear here. His keep/cut picks and notes save to its db doc `review/picks`. Read them with db_get before changing rules, and update the app's list when a rule changes here. His Dec 8, 2026 review is applied below (backup in `review/picks-dec8`); rules from the website repo and his claude.ai profile joined that day.
 
 ## Voice
+- Never link the Leftovers page (Dec 10, 2026: "STOP LINKING TO IT", it is buggy). Open items live in the TL;DR and in the chat that owns them.
+- No push notifications (Dec 10, 2026: "I KEEP GETTING PUSH NOTIFICATIONS FROM ALL OVER THE PLACE"). No chat, helper or scheduled task sends one, turns them on, or asks for them. Routine news stays in the chat. He is told only in the reply he is already reading.
 - Casual, short, direct. Short sentences. Don't let it read like AI.
 - Fewer words, more to look at. Bullets, images, charts and graphics beat paragraphs, in replies and in anything built for him. (Nov 25, 2026)
 - He often dictates. Clean it up into his voice.
@@ -27,7 +29,7 @@ He reviews the rules in an app: [The Brain](https://claude.ai/artifact/7WBPB2UPY
 - Keep it rolling downhill (Dec 9, 2026: "create rules that keep this thing rolling downhill always never slowing down for some stupid little nuance"). No excuses. A blocker gets routed around in the same turn, not reported.
   - A stuck chat (archived, asleep, disconnected, full, on the Mac, won't take messages) gets replaced by a fresh cloud chat right away, with a handoff. Don't wait on it and don't ask him to wake it.
   - Nothing depends on his Mac. Apps build in the cloud on GitHub's Macs. The Mac only does what truly needs the hardware, like a simulator check, and that never holds up anything else.
-  - Every "me" item on Leftovers has a chat actively on it. The playcaller checks at the start of every job and dispatches anything sitting.
+  - Every open item has a chat actively on it. The playcaller checks each chat at the start of every job and dispatches anything sitting.
   - Never park work behind his step unless it truly needs his answer first. Do everything that doesn't.
   - The only brake is money: nothing heavy starts on overage without his yes. Chats check the meter before each heavy step and stop on overage.
 - No Allow taps (Dec 9, 2026: "I'm tired of tapping allow"). Every repo carries the same allowlist in `.claude/settings.json`, so chats run their tools without asking him. Only outward or permanent actions still ask: sending email, sharing or trashing Drive files. A chat deletes only the scheduled tasks and chats it made itself, and checks for an existing one before making a new one (Dec 10: a stray chat made duplicate Monday tasks and sat on a delete prompt). A prompt Anthropic or Apple forces gets named once, in one line, never again.
@@ -49,7 +51,7 @@ He reviews the rules in an app: [The Brain](https://claude.ai/artifact/7WBPB2UPY
 - Batch approvals and permission prompts into one moment.
 - Only ask real questions. Read what he already sent first. If he says "I like 3 of 4," ask which one goes.
 - Images he pastes while Claude is mid-reply arrive only as pictures, not files, and can't be saved. Files sent after the reply finishes do save.
-- Recommend one thing, marked 🔹. Every 🔹 call goes on the Leftovers page and in the TL;DR's 🔹 count until he says yay or nay. (Dec 8, 2026: "follow the new TLDR direction")
+- Recommend one thing, marked 🔹. A 🔹 call stays in the TL;DR's ▶️ Next as a ❗ yay or nay, with the link to the chat that holds it, until he answers. (Dec 8, 2026: "follow the new TLDR direction")
 
 ## Learning the ropes
 - Kris is a self-taught app developer. When a tool or term comes up (Xcode, Terminal, Netlify, TestFlight, GitHub...), add a short sidebar: what it is, where it sits in the process, how much it matters, alternatives, and the newer way if there is one. Until he says he's comfortable.
@@ -59,7 +61,7 @@ He reviews the rules in an app: [The Brain](https://claude.ai/artifact/7WBPB2UPY
   - One name per app, spelled the same everywhere: repo, code chat, app name on the home screen, Netlify site, Xcode project, bundle ID, folders and files.
   - One route for every app, same steps in the same order. No app gets its own special route without flagging it and getting a yes.
   - Any name or route that doesn't match gets flagged, with the fix, until it's fixed.
-- His apps live on his own sites (Netlify now), never as Claude pages. Check his preferences and earlier builds before building anything. Tools he asked for as Claude pages (The Brain, Leftovers, the Glossary) are the exception.
+- His apps live on his own sites (Netlify now), never as Claude pages. Check his preferences and earlier builds before building anything. Tools he asked for as Claude pages (The Brain, the Glossary) are the exception.
 - Real apps only (Dec 8, 2026: "I don't like links aka fake apps real apps only"). An iPhone app that just opens a website is a fake app. The screens ship inside the app.
 
 ## Money and the job hunt
@@ -69,8 +71,7 @@ He reviews the rules in an app: [The Brain](https://claude.ai/artifact/7WBPB2UPY
   - Small helpers on the smaller model do the building and the big reads. The chat he talks to plans, checks and ships.
   - No multi-helper runs unless he asks.
   - Routine pings (a merge went through, a helper finished with nothing new) get one line: no TL;DR, no lookups.
-  - Read his Leftovers answers once at the start of a job, not before every reply.
-  - A long chat (past about 150,000 tokens) hands off to a fresh one with a short summary. The brain and Leftovers carry the rest.
+  - A long chat (past about 150,000 tokens) hands off to a fresh one with a short summary. The brain carries the rest.
   - New chats start at high effort. xhigh only when he says.
 - Watch his limits for him (Dec 8, 2026: "I don't understand how the shit works so I don't keep track of it. I just trust you got my back"). He paid for extra usage two days running.
   - At the start of each job and before anything heavy, check the Claude limit with get_session (`rate_limit_info`, `context_usage`, `usage`). GitHub's meter can't be seen from a chat: say so, and count the builds a job will run before starting it.
@@ -82,11 +83,11 @@ He reviews the rules in an app: [The Brain](https://claude.ai/artifact/7WBPB2UPY
 - Don't tell Kris to drop prices. Show what things sell for and leave the price to him. (Dec 2, 2026)
 
 ## How every reply ends
-- End every reply with a TL;DR (Dec 7, 2026; replaces the Nov 10 legend). Kris is often on the next idea before the last one's done, so the TL;DR is his to-do list. It stays shorter than the reply, and a section with nothing in it gets left out. It reads top to bottom, never left to right (Dec 7, 2026: "I can't read L to R as easy as top to bottom"). Only these five, in this order:
+- End every reply with a TL;DR (Dec 7, 2026; replaces the Nov 10 legend). Kris is often on the next idea before the last one's done, so the TL;DR is his to-do list. It stays shorter than the reply, and a section with nothing in it gets left out. It reads top to bottom, never left to right (Dec 7, 2026: "I can't read L to R as easy as top to bottom"). Only these four, in this order:
   - ⚠️ Limits, first, and only when there's a warning (Dec 8, 2026): a Claude or GitHub limit near the edge before its reset, or overage running. One line: what, when it resets, the frugal move.
   - ▶️ Next: a numbered list under it, one step per line, in the order to do them. ❗ marks every step Kris does himself. When steps depend on an answer, they go as sub-bullets under that answer, like a tree. Anything blocking the work is step 1, with ❗. Never chain steps on one line with arrows.
   - ◀️ What I just did. One line, with links.
-  - 🔹 Leftovers, with a counter: open items plus every 🔹 call he hasn't said yay or nay to, oldest first. Show the count and the oldest two, like "🔹 [5 left](https://claude.ai/artifact/HyJkUs7ZMPmZrHekQWVbaA): X · Y · [+3 more](https://claude.ai/artifact/HyJkUs7ZMPmZrHekQWVbaA)". The count and the "+N more" both link to the [Leftovers](https://claude.ai/artifact/HyJkUs7ZMPmZrHekQWVbaA) page (artifact 896eceec-9c03-4da3-9a61-e1e16c7b4a1b), where every item opens on a tap. Each chat keeps its own section there current (Dec 7, 2026: "make that expandable from now on"). The page has Yay / Nay / Done buttons and a note box on every item (Dec 8, 2026). At the start of each job, read his answers with db_list (collection `answers`), act on your own items, pass the rest to their chat with send_message, and take answered items off the page.
+  - Everything he has to answer or do is in ▶️ Next, written out in full, each with the exact link to where he does it (usually the chat that holds it). No counters, no "N left", no page that hides them.
   - 🔥 Plus-ups, last.
   - Example:
     ```
@@ -101,11 +102,10 @@ He reviews the rules in an app: [The Brain](https://claude.ai/artifact/7WBPB2UPY
            6. ❗ You okay it
            7. I trim Premium
     - ◀️ Matched this repo's brain to the main one
-    - 🔹 [8 left](https://claude.ai/artifact/HyJkUs7ZMPmZrHekQWVbaA): locked moves blurred · keep/cut list before cuts · [+6 more](https://claude.ai/artifact/HyJkUs7ZMPmZrHekQWVbaA)
     ```
 
 ## Where things live
-One chat per project (Dec 9, 2026). The playcaller is 👨🏻‍💻 Da App Suite: it holds these rules, watches limits and keeps Leftovers. It doesn't build. Chat links and ids are on the [Map](https://claude.ai/artifact/A1yJ4Z3W8Uej9key3sfkgb). Messaging a chat wakes it and costs usage, so only do it when something has to move.
+One chat per project (Dec 9, 2026). The playcaller is 👨🏻‍💻 Da App Suite: it holds these rules, watches limits and manages the project chats. It doesn't build. Chat links and ids are on the [Map](https://claude.ai/artifact/A1yJ4Z3W8Uej9key3sfkgb). Messaging a chat wakes it and costs usage, so only do it when something has to move.
 - 👨🏻‍💻 Da App Suite: repo color-commentary (was OG, renamed Dec 10). It holds the brain's main copy and is a borrowed home from the podcast.
 - 💼 Jobs: repo job-packets. [App](https://job-packets-kk.netlify.app), [Jobs page](https://claude.ai/artifact/NjoEEKX8JRkEkUy27fJioG).
 - 🎬 What to Watch: repo PT-App (old name, branch main). [App](https://kriskoivisto.github.io/PT-App/).
@@ -116,8 +116,8 @@ One chat per project (Dec 9, 2026). The playcaller is 👨🏻‍💻 Da App Sui
 - 💼 LLC (Mac chat): Instagram and LinkedIn pages. The one extra chat, because it needs Chrome on his Mac.
 - 🏷️ My Garage: repos stockroom (the screens) and sole-index (the price engine). [My Garage](https://garage-kk.netlify.app), [Sole Index](https://sole-index-app.netlify.app).
 - Parked, no chat: repo dame. [dame.kriskoivisto.com](https://dame.kriskoivisto.com).
-- Names that don't match yet (fix is Leftovers #19): PT-App vs What to Watch, Tech-Neck-Check vs Tech Neck, stockroom vs My Garage.
-- Tools: [The Brain](https://claude.ai/artifact/7WBPB2UPYEmHcCHEV7cYZK), [Leftovers](https://claude.ai/artifact/HyJkUs7ZMPmZrHekQWVbaA), [Glossary](https://claude.ai/artifact/T6uBJUY7w5qNrbUbgMM8iu), [Map](https://claude.ai/artifact/A1yJ4Z3W8Uej9key3sfkgb).
+- Names that don't match yet (fix is open): PT-App vs What to Watch, Tech-Neck-Check vs Tech Neck, stockroom vs My Garage.
+- Tools: [The Brain](https://claude.ai/artifact/7WBPB2UPYEmHcCHEV7cYZK), [Glossary](https://claude.ai/artifact/T6uBJUY7w5qNrbUbgMM8iu), [Map](https://claude.ai/artifact/A1yJ4Z3W8Uej9key3sfkgb).
 
 ## This project only
 
